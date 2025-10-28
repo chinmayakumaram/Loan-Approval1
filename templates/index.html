@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Approval Prediction</title>
+     <style>
+        /* Global styles reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        /* Logo Style */
+        .logo {
+            width: 60px;
+            height: 40px;
+            border-radius: 20px;
+        }
+
+        /* Updated Fixed NavBar */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: rgba(51, 51, 51, 0.8);
+            padding: 1rem 8%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 999;
+        }
+
+        nav ul {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        nav ul li {
+            list-style: none;
+        }
+
+        nav ul li a {
+            text-decoration: none;
+            color: white;
+            font-size: 17px;
+            padding: 0.5rem 1rem;
+            transition: background-color 0.3s ease, border-radius 0.3s ease;
+        }
+
+        nav ul li a:hover {
+            background-color: rgb(89, 60, 234);
+            border-radius: 5px;
+        }
+
+        /* Container setup */
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: #fff;
+            padding-top: 100px; /* Space for fixed nav */
+        }
+
+        .hero-video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5); /* Overlay */
+            z-index: 0;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            padding: 0 2rem;
+        }
+
+        .hero-content h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .hero-content p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+
+        .cta-button {
+            background-color: #619deb;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            color: white;
+            border-radius: 50px;
+            transition: transform 0.3s ease, background-color 0.3s ease;
+        }
+
+        .cta-button:hover {
+            background-color: #baddf0;
+            transform: translateY(-3px);
+        }
+
+        .cta-button:active {
+            transform: translateY(1px);
+        }
+
+        /* Services Section */
+        .services {
+            padding: 4rem 0;
+            background-color: #fff;
+            text-align: center;
+        }
+
+        .services h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: #0a3d62;
+        }
+
+        .services p {
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            color: #555;
+        }
+
+        .services ul {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            padding: 0;
+        }
+
+        .services ul li {
+            background: #f1f1f1;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .services ul li:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .services ul li span {
+            display: block;
+            font-weight: 500;
+            margin-top: 10px;
+            color: #555;
+        }
+/* Basic Service Item Styling */
+.service-item {
+    position: relative;
+    margin: 20px 0;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.service-item a {
+    display: block;
+    padding: 20px;
+    background-color: #f5f5f5;
+    border-radius: 10px;
+    text-decoration: none;
+    color: #333;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.service-item:hover {
+    transform: translateY(-5px);
+}
+
+.service-item a:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* Animation for Click */
+.service-item:active {
+    animation: clickAnimation 0.3s ease;
+}
+
+/* Keyframes for the Click Animation */
+@keyframes clickAnimation {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(0.98);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+        /* About Us Section */
+        .about {
+            background-color: #ecf0f1;
+            padding: 4rem 0;
+        }
+
+        .about h2 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: #0a3d62;
+        }
+
+        .about p {
+            text-align: center;
+            font-size: 1.1rem;
+            color: #555;
+            max-width: 900px;
+            margin: 0 auto;
+            line-height: 1.8;
+        }
+
+        /* Contact Section */
+        .contact {
+            padding: 4rem 0;
+            background-color: #fff;
+            text-align: center;
+        }
+
+        .contact h2 {
+            font-size: 2.5rem;
+            color: #0a3d62;
+            margin-bottom: 1rem;
+        }
+
+        .contact p {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: #555;
+        }
+
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero-content h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero-content p {
+                font-size: 1rem;
+            }
+
+            .cta-button {
+                font-size: 1.1rem;
+                padding: 12px 25px;
+            }
+
+            nav ul {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .services ul {
+                grid-template-columns: 1fr;
+            }
+        }
+        /* Floating Button */
+        .chatbot-btn {
+          position: fixed;
+          bottom: 24px;
+          right: 24px;
+          background: linear-gradient(135deg, #0072ff 60%, #619deb 100%);
+          color: white;
+          border-radius: 50%;
+          width: 64px;
+          height: 64px;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          font-size: 32px;
+          cursor: pointer;
+          box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+          transition: box-shadow 0.3s, background 0.3s;
+        }
+        .chatbot-btn:hover {
+          box-shadow: 0 12px 32px rgba(0,0,0,0.22);
+          background: linear-gradient(135deg, #619deb 60%, #0072ff 100%);
+        }
+        /* Chat Window */
+        .chat-container {
+          position: fixed;
+          bottom: 100px;
+          right: 24px;
+          width: 370px;
+          height: 520px;
+          background: rgba(255,255,255,0.98);
+          border-radius: 22px 22px 18px 18px;
+          box-shadow: 0 16px 40px rgba(0,0,0,0.22), 0 2px 8px rgba(99,158,235,0.08);
+          display: none;
+          flex-direction: column;
+          overflow: hidden;
+          border: 2.5px solid #619deb;
+          transition: box-shadow 0.3s, border 0.3s, background 0.3s;
+          z-index: 1201;
+          animation: chatFadeIn 0.5s cubic-bezier(.4,1.4,.6,1) 1;
+        }
+        @keyframes chatFadeIn {
+          0% { opacity: 0; transform: translateY(40px) scale(0.95); }
+          100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .chat-container.open {
+          display: flex !important;
+        }
+        .chat-header {
+          background: linear-gradient(90deg, #0072ff 60%, #619deb 100%);
+          color: white;
+          text-align: center;
+          padding: 16px 0 12px 0;
+          font-size: 22px;
+          font-weight: 700;
+          letter-spacing: 1px;
+          border-bottom: 1.5px solid #e6eef8;
+          border-radius: 0 0 12px 12px;
+          box-shadow: 0 2px 8px rgba(99,158,235,0.08);
+        }
+        .chat-body {
+          position: relative;
+          background: linear-gradient(90deg, #619deb 0%, #baddf0 100%);
+          padding: 16px 24px 12px 24px;
+          border-radius: 22px 22px 0 0;
+          display: flex;
+          align-items: center;
+          justify-content: flex-end;
+          min-height: 56px;
+          box-shadow: 0 2px 8px rgba(99,158,235,0.10);
+        }
+        #supportBtn {
+          background: linear-gradient(90deg, #0072ff 60%, #619deb 100%);
+          border: none;
+          color: #fff;
+          font-size: 17px;
+          font-weight: 600;
+          padding: 10px 22px;
+          border-radius: 10px;
+          box-shadow: 0 2px 8px rgba(99,158,235,0.14);
+          cursor: pointer;
+          transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
+          z-index: 2;
+          margin-right: 0;
+          margin-top: 0;
+          letter-spacing: 0.5px;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+        #supportBtn:hover {
+          background: linear-gradient(90deg, #619deb 60%, #0072ff 100%);
+          box-shadow: 0 4px 16px rgba(99,158,235,0.18);
+          transform: translateY(-2px) scale(1.04);
+        }
+        .chat-container hr {
+          border: none;
+          border-top: 1.5px solid #e6eef8;
+          margin: 0 24px;
+        }
+        #chatbox {
+          flex: 1;
+          padding: 16px 12px;
+          overflow-y: auto;
+          background: #f6f8fa;
+          scrollbar-width: thin;
+          scrollbar-color: #0072ff #e6eef8;
+        }
+        .message { margin: 8px 0; display: flex; }
+        .message.user { justify-content: flex-end; }
+        .message.bot { justify-content: flex-start; }
+        .bubble {
+          max-width: 80%;
+          padding: 12px 18px;
+          border-radius: 20px;
+          font-size: 15px;
+          line-height: 1.5;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+          margin-bottom: 2px;
+        }
+        .user .bubble {
+          background: linear-gradient(90deg, #0072ff 60%, #619deb 100%);
+          color: white;
+          border-bottom-right-radius: 8px;
+        }
+        .bot .bubble {
+          background: #e6eef8;
+          color: #111827;
+          border-bottom-left-radius: 8px;
+        }
+        .chat-input {
+          display: flex;
+          border-top: 1.5px solid #e6eef8;
+          background: #f6f8fa;
+          padding: 10px 12px;
+        }
+        .chat-input input {
+          flex: 1;
+          padding: 10px 14px;
+          border-radius: 8px;
+          border: 1.5px solid #e6eef8;
+          outline: none;
+          font-size: 15px;
+          background: #fff;
+          margin-right: 8px;
+          transition: border 0.2s;
+        }
+        .chat-input input:focus {
+          border-color: #0072ff;
+        }
+        .chat-input button {
+          padding: 10px 20px;
+          border-radius: 8px;
+          border: none;
+          background: linear-gradient(90deg, #0072ff 60%, #619deb 100%);
+          color: white;
+          cursor: pointer;
+          font-size: 15px;
+          font-weight: 500;
+          transition: background 0.2s;
+        }
+        .chat-input button:hover {
+          background: linear-gradient(90deg, #619deb 60%, #0072ff 100%);
+        }
+    /* Footer - full width */
+    footer {
+      width: 100%;
+      background-color: #0a3d62;
+      color: #fff;
+      padding: 2rem 0;
+      box-sizing: border-box;
+    }
+
+    /* footer grid spans full width but content is padded to align with page */
+    footer .footer-grid{
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      width: 100%;
+      padding: 0 5%;
+      box-sizing: border-box;
+    }
+
+    footer .footer-col{ flex: 1; min-width: 180px; padding: 0 12px; }
+
+    footer p, footer a { color: #e6eef8; font-size: 0.95rem; margin: 0; }
+
+    footer .copyright{ width:100%; text-align:center; margin-top:12px; color:#cfe7ff; padding: 0 5%; box-sizing: border-box; }
+
+    /* Dashboard styles (inline as requested) */
+    #dashboard {
+      padding: 3.5rem 0;
+      background: #ffffff00; /* keep underlying section bg */
+    }
+    #dashboard h2 { color: #0a3d62; margin-bottom: 6px; }
+    #dashboard p { color: #4b5563; margin-bottom: 18px; }
+
+    /* Use a responsive grid for the charts: two columns, with the third spanning full width */
+    .dashboard-charts {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      align-items: start;
+      margin-top: 20px;
+    }
+    /* Make the 3rd chart span full width on larger screens */
+    .dashboard-charts .dashboard-chart:nth-child(3) { grid-column: 1 / -1; }
+
+    /* Chart card */
+    .chart-container {
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px;
+      height: 320px;
+      box-shadow: 0 6px 20px rgba(9,30,66,0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* Ensure canvases fill their parent cards */
+    .chart-container canvas { width: 100% !important; height: 100% !important; }
+
+    /* FAQ styles (inline) */
+    .faq { padding: 3.5rem 0; background: #f1f5f9; }
+    .faq h2 { color: #0a3d62; margin-bottom: 1rem; text-align: center; }
+    .faq-list { max-width: 900px; margin: 0 auto; }
+    .faq-item { background: #fff; border-radius: 10px; margin-bottom: 12px; box-shadow: 0 6px 20px rgba(9,30,66,0.04); overflow: hidden; }
+    .faq-question { display:flex; justify-content:space-between; align-items:center; padding:14px 18px; cursor:pointer; font-weight:600; color: #111827; }
+    .faq-question .faq-toggle { background: #619deb; color: #fff; width:28px; height:28px; line-height:28px; text-align:center; border-radius:50%; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .faq-answer { padding: 0 18px; color: #374151; max-height: 0; overflow: hidden; transition: max-height 0.32s ease, padding 0.32s ease; }
+    .faq-item.open .faq-answer { max-height: 480px; padding: 12px 18px 16px; }
+
+    /* Small device adjustments: stack charts and center contact/footer */
+    @media (max-width: 768px) {
+      .dashboard-charts { grid-template-columns: 1fr; }
+      .dashboard-charts .dashboard-chart:nth-child(3) { grid-column: auto; }
+      .chart-container { height: 260px; }
+      .faq-question { padding: 12px; }
+    }
+/* Footer - full width */
+footer {
+  width: 100%;
+  background: linear-gradient(90deg, #619deb 0%, #0072ff 100%);
+  color: #fff; /* Default text color */
+  padding: 0; /* Remove padding */
+  margin: 0; /* Remove margin */
+  box-sizing: border-box;
+  border-top: 3px solid #e6eef8;
+  font-family: 'Poppins', sans-serif;
+  min-height: 200px; /* Ensure footer doesn't collapse */
+}
+
+/* Footer Grid */
+.footer-grid {
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto; /* Remove margin */
+  padding: 0; /* Remove padding */
+  box-sizing: border-box;
+}
+
+/* Footer Columns */
+.footer-col {
+  flex: 1;
+  min-width: 220px; /* Ensure columns have enough width on mobile */
+  padding: 0; /* Remove padding */
+}
+
+/* Section Titles */
+.footer-col h3, .footer-col h4 {
+  color: #f1f1f1; /* Slightly lighter shade for headings */
+  margin: 0; /* Remove margin */
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  font-size: 1.2rem; /* Increase title font size for better readability */
+}
+
+/* Footer Links and Text */
+.footer-col p, .footer-col a {
+  color: #d3d9e0; /* Softer light gray for paragraph text */
+  font-size: 1rem;
+  margin: 0; /* Remove margin */
+  transition: color 0.2s, transform 0.3s ease-in-out; /* Smooth hover effects */
+  text-decoration: none;
+}
+
+/* Hover Effects for Links */
+.footer-col a:hover {
+  color: #ffd700; /* Gold color for link hover */
+  transform: translateY(-3px); /* Subtle hover effect */
+}
+
+/* Footer Copyright */
+.copyright {
+  width: 100%;
+  text-align: center;
+  margin: 0; /* Remove margin */
+  color: #cfe7ff; /* Light blue for copyright text */
+  font-size: 0.98rem;
+  padding: 0; /* Remove padding */
+  box-sizing: border-box;
+  letter-spacing: 0.5px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .footer-grid {
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .footer-col {
+    min-width: 0;
+  }
+}
+
+/* Accessibility: Focus styles */
+footer a:focus {
+  outline: 2px solid #ffd700; /* Add a focus ring for better visibility */
+  outline-offset: 2px;
+}
+
+/* Media Queries for Small Devices */
+@media (max-width: 480px) {
+  .footer-col h3, .footer-col h4 {
+    font-size: 1rem; /* Adjust heading sizes for small screens */
+  }
+
+  .footer-col p, .footer-col a {
+    font-size: 0.9rem; /* Reduce text size slightly on small screens */
+  }
+
+  .copyright {
+    font-size: 0.85rem; /* Smaller font for copyright on small devices */
+  }
+}
+
+
+    </style>
+ </head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav>
+        <img src="{{ url_for('static', filename='images/image.png') }}" class="logo" alt="Logo">
+        <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="{{ url_for('predict') }}">Predict</a></li>
+            <li><a href="#about">About Us</a></li>
+            <li><a href="#services">Services</a></li>
+            <li><a href="#dashboard">Dashboards</a></li>
+            <li><a href="#faq">FAQ</a></li> <!-- added FAQ link -->
+            <li><a href="#contact">Contact Us</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section with Background Video -->
+    <section id="home" class="hero">
+        <video autoplay muted loop playsinline class="hero-video">
+            <source src="{{ url_for('static', filename='videos/video2.mp4') }}" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+
+        <div class="hero-content">
+            <h1>Loan Approval Prediction Application</h1>
+           
+            <a href="{{ url_for('predict') }}" class="cta-button">Predict</a>
+        </div>
+    </section>
+       <!-- About Us Section -->
+    <section id="about" class="about">
+        <div class="container">
+            <h2>About Us</h2>
+            <p>As digital loan applications increase, the need for quick and accurate decision-making systems grows.
+                 Machine learning models can be trained on historical data to predict loan approvals with high precision. 
+                 This project uses AWS services and other tools to create a real-time, automated MLOps workflow that enhances 
+                 both speed and accuracy. The system continuously integrates and updates models, ensuring they remain effective 
+                 as new data comes in. By automating the decision-making process, the platform reduces human bias, accelerates
+                  loan approvals, and improves overall efficiency.
+</p>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="services">
+        <div class="container">
+            <h2>Our Services</h2>
+            <p>We offer a wide range of services to meet your financial needs:</p>
+            <ul>
+                <li>
+                    <a href="https://branchapp.in/web/login">  <h3>Personal Loans</h3>
+                    <span>Affordable interest rates</span> </a>
+                  
+                </li>
+                <li>
+                    <a href="https://www.jansamarth.in/business-loan-pradhan-mantri-mudra-yojana-scheme">  <h3>Business Loans</h3>
+                    <span>Support for your growing business</span> </a>
+                </li>
+                <li>
+                    <a href="https://canarabank.com/net-banking">  <h3>Savings Accounts</h3>
+                    <span>Safe and secure banking</span> </a>
+                </li>
+                <li>
+                    <a href="https://www.experian.com/credit/credit-report/">  <h3>Credit Services</h3>
+                    <span>Quick and hassle-free credit assessments</span> </a>
+                </li>
+            </ul>
+        </div>
+    </section>
+<!-- Dashboard Section -->
+<section id="dashboard" class="services">
+  <div class="container">
+    <h2>Dashboard</h2>
+    <p>Here is your personal loan dashboard where you can manage and track your loan requests, status, and more.</p>
+
+    <!-- Chart containers -->
+    <div class="dashboard-charts" style="display:flex; gap:20px; flex-wrap:wrap; margin-top:20px;">
+      <div class="dashboard-chart" style="flex:1; min-width:300px;">
+        <h3 style="text-align:center;">Approvals by Category (Bar)</h3>
+        <div class="chart-container"><canvas id="barChart"></canvas></div>
+      </div>
+      <div class="dashboard-chart" style="flex:1; min-width:300px;">
+        <h3 style="text-align:center;">Approval Share (Pie)</h3>
+        <div class="chart-container"><canvas id="pieChart"></canvas></div>
+      </div>
+      <div class="dashboard-chart" style="flex:1 100%; min-width:300px; margin-top:20px;">
+        <h3 style="text-align:center;">Income vs Loan Amount (Scatter)</h3>
+        <div class="chart-container"><canvas id="scatterChart"></canvas></div>
+      </div>
+    </div>
+
+
+<!-- FAQ Section -->
+<section id="faq" class="faq">
+  <div class="container">
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-question">How accurate are the predictions? <span class="faq-toggle">+</span></div>
+        <div class="faq-answer">
+          <p>Model accuracy depends on the dataset and model version. Check the model metrics (precision, recall, AUC) in your training logs or admin dashboard for exact numbers.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">Can I use the model for real-time decisions? <span class="faq-toggle">+</span></div>
+        <div class="faq-answer">
+          <p>Yes — if you deploy the model as an API endpoint and ensure authentication, latency and input validation are handled. For production use, monitor drift and retrain periodically.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">How do I update the training data or model? <span class="faq-toggle">+</span></div>
+        <div class="faq-answer">
+          <p>Update your dataset, retrain the model, and replace the model artifact used by app.py. Ensure the /api/dashboard and prediction endpoints reflect the new model outputs.</p>
+        </div>
+      </div>
+
+      <!-- New FAQ items -->
+      <div class="faq-item">
+        <div class="faq-question">How long does it take to get a decision? <span class="faq-toggle">+</span></div>
+        <div class="faq-answer">
+          <p>Most automated predictions are returned within seconds. If manual review is required by your institution, the total decision time may be longer (typically 24–72 hours).</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">Is my personal data secure? <span class="faq-toggle">+</span></div>
+        <div class="faq-answer">
+          <p>Data security depends on your deployment. Use HTTPS, secure storage for model artifacts and logs, and follow best practices for access control and encryption to protect user data.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">Can I appeal a rejected decision? <span class="faq-toggle">+</span></div>
+        <div class="faq-answer">
+          <p>Yes — appeals or manual reconsideration processes should be handled by your institution. Provide supporting documents and contact the loan officer or support channel listed in the Contact section.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+ 
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact">
+        <div class="container">
+            <h2>Contact Us</h2>
+            <p>Have questions? Reach out to us and we'll get back to you as soon as possible.</p>
+            <p>Email: <a href="mailto:chinmayakumaram@gmail.com">chinmayakumaram@gmail.com</a></p>
+            <p>Phone: <a href="tel:+91 8197060977">+91 8197060977</a></p>
+            <p>Address: BIET Davangere, Karnataka, India</p>
+        </div>
+    </section>
+
+<!-- Floating Button -->
+<div class="chatbot-btn" id="chatbotBtn">💬</div>
+
+<!-- Chat Window -->
+<div class="chat-container" id="chatContainer">
+   <div class="chat-body">
+    <button id="supportBtn" title="Contact Support" >👆👆 Send a message to Admin Team Click here 👆👆</button>
+  </div><br>
+  <div class="chat-header">🤖 Loan Assistant</div><hr>
+ 
+  <div id="chatbox"></div>
+  <div class="chat-input">
+    <input type="text" id="message" placeholder="Type your answer...">
+    <button onclick="sendMessage()">Send</button>
+  </div>
+</div>
+
+<!-- Support Modal -->
+<div id="supportModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.4); align-items:center; justify-content:center; z-index:1200;">
+  <div style="background:#fff; width:92%; max-width:420px; border-radius:12px; padding:16px; box-shadow:0 12px 40px rgba(2,6,23,0.3);">
+    <h3 style="margin-bottom:8px;">Contact Support</h3>
+  <p style="font-size:0.95rem;color:#444;margin-bottom:12px;">Send a message to our support team and we'll follow up. Optionally leave an email or phone so we can contact you.</p>
+  <input id="supportContact" placeholder="Email or phone (optional)" style="width:100%; padding:8px; border-radius:8px; border:1px solid #e6eef8; margin-bottom:8px;">
+  <textarea id="supportMsg" rows="5" style="width:100%; padding:8px; border-radius:8px; border:1px solid #e6eef8; resize:vertical;"></textarea>
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+      <button id="supportCancel" style="background:#f1f5f9;border:1px solid #e6eef8;padding:8px 12px;border-radius:8px;">Cancel</button>
+      <button id="supportSend" style="background:linear-gradient(90deg,#1e90ff,#0072ff); color:#fff; padding:8px 12px;border-radius:8px;border:none;">Send</button>
+    </div>
+    <div id="supportFeedback" style="margin-top:10px;font-size:0.95rem;display:none;"></div>
+  </div>
+</div>
+
+<script>
+  let step = 0;
+  let userData = {};
+
+  const chatBtn = document.getElementById("chatbotBtn");
+  const chatContainer = document.getElementById("chatContainer");
+
+  // Toggle Chat (use class for transitions while remaining compatible)
+  chatBtn.addEventListener("click", () => {
+    const isOpen = chatContainer.classList.toggle('open');
+    // fallback in case CSS display is relied on elsewhere
+    chatContainer.style.display = isOpen ? 'flex' : 'none';
+    if (isOpen && step === 0) autoGreeting();
+  });
+
+  // Support modal handlers
+  const supportBtn = document.getElementById('supportBtn');
+  const supportModal = document.getElementById('supportModal');
+  const supportCancel = document.getElementById('supportCancel');
+  const supportSend = document.getElementById('supportSend');
+  const supportMsg = document.getElementById('supportMsg');
+  const supportFeedback = document.getElementById('supportFeedback');
+
+  supportBtn?.addEventListener('click', () => {
+    supportFeedback.style.display = 'none';
+    supportMsg.value = '';
+    supportModal.style.display = 'flex';
+  });
+  supportCancel?.addEventListener('click', () => { supportModal.style.display = 'none'; });
+
+  supportSend?.addEventListener('click', async () => {
+  const text = supportMsg.value.trim();
+  const contactVal = document.getElementById('supportContact').value.trim();
+    if (!text) {
+      supportFeedback.style.display = 'block';
+      supportFeedback.style.color = '#b55353';
+      supportFeedback.textContent = 'Please enter a message.';
+      return;
+    }
+    supportFeedback.style.display = 'block';
+    supportFeedback.style.color = '#0a3d62';
+    supportFeedback.textContent = 'Sending...';
+    try {
+      const res = await fetch('/support', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text, contact: contactVal })
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        supportFeedback.style.color = '#15803d';
+        if (data.emailed) {
+          supportFeedback.textContent = 'Support message sent and emailed to support. Our team will contact you soon.';
+        } else {
+          supportFeedback.textContent = 'Support message saved.We will review it.Our team will contact you soon.';
+          if (data.email_error) console.warn('Email error:', data.email_error);
+        }
+        setTimeout(() => { supportModal.style.display = 'none'; }, 1400);
+      } else {
+        supportFeedback.style.color = '#b55353';
+        supportFeedback.textContent = data.error || 'Failed to send. Try again later.';
+      }
+    } catch (err) {
+      supportFeedback.style.color = '#b55353';
+      supportFeedback.textContent = 'Network error. Try again later.';
+      console.error('Support send error', err);
+    }
+  });
+
+  function botMessage(msg) {
+    let chatbox = document.getElementById("chatbox");
+    chatbox.innerHTML += `
+      <div class="message bot"><div class="bubble">${msg}</div></div>
+    `;
+    chatbox.scrollTop = chatbox.scrollHeight;
+  }
+
+  function userMessage(msg) {
+    let chatbox = document.getElementById("chatbox");
+    chatbox.innerHTML += `
+      <div class="message user"><div class="bubble">${msg}</div></div>
+    `;
+    chatbox.scrollTop = chatbox.scrollHeight;
+  }
+
+  // Auto Greeting
+  function autoGreeting() {
+    setTimeout(() => {
+      botMessage("Hello 👋 I’m your Loan Approval Assistant.");
+      setTimeout(() => {
+        botMessage("Let’s check your loan eligibility step by step.");
+        setTimeout(() => {
+          botMessage("First, please enter your *Annual Income* 💵:");
+        }, 800);
+      }, 800);
+    }, 500);
+  }
+
+  function calculateEligibility(data) {
+    let income = parseFloat(data.income);
+    let loan = parseFloat(data.loan);
+    let credit = parseFloat(data.credit);
+    let years = parseInt(data.years);
+
+    // Simple Rule-Based Logic
+    if (income >= 40000 && credit >= 650 && years >= 2 && loan <= income * 5) {
+      return "✅ Congratulations! Your loan is likely to be approved.";
+    } else {
+      return "❌ Sorry, your loan may not be approved. Try improving income/credit score.";
+    }
+  }
+
+  async function sendMessage() {
+    let msg = document.getElementById("message").value.trim();
+    if (!msg) return;
+
+    userMessage(msg);
+    document.getElementById("message").value = "";
+
+    if (step === 0) {
+      userData.income = msg; step++;
+      setTimeout(() => botMessage("Got it ✅ Now, enter your *Loan Amount* 🏦:"), 600);
+    } else if (step === 1) {
+      userData.loan = msg; step++;
+      setTimeout(() => botMessage("Great 👍 Now, enter your *Credit Score* 📊:"), 600);
+    } else if (step === 2) {
+      userData.credit = msg; step++;
+      setTimeout(() => botMessage("Almost done! Enter your *Years of Employment* 👔:"), 600);
+    } else if (step === 3) {
+      userData.years = msg; step++;
+      setTimeout(() => botMessage("Processing your request... ⏳"), 6);
+
+      let result = calculateEligibility(userData);
+      setTimeout(() => botMessage(`<b>Result:</b> ${result}`), 1500);
+    } else {
+      setTimeout(() => botMessage("You can refresh the page to try again 🔄"), 500);
+    }
+  }
+
+  async function loadDashboardData() {
+  try {
+    const res = await fetch('/api/dashboard');
+    if (!res.ok) throw new Error('Network response was not ok');
+    const data = await res.json();
+    renderCharts(data);
+  } catch (err) {
+    console.error('Failed to load dashboard data:', err);
+  }
+}
+
+function renderCharts(data) {
+  // Bar chart
+  const barCtx = document.getElementById('barChart').getContext('2d');
+  new Chart(barCtx, {
+    type: 'bar',
+    data: {
+      labels: data.bar.labels,
+      datasets: [{
+        label: data.bar.label || 'Count',
+        data: data.bar.values,
+        backgroundColor: data.bar.colors || 'rgba(54, 162, 235, 0.6)'
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+
+  // Pie chart
+  const pieCtx = document.getElementById('pieChart').getContext('2d');
+  new Chart(pieCtx, {
+    type: 'pie',
+    data: {
+      labels: data.pie.labels,
+      datasets: [{
+        data: data.pie.values,
+        backgroundColor: data.pie.colors || [
+          '#36A2EB','#FF6384','#FFCE56','#4BC0C0','#9966FF'
+        ]
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+
+  // Scatter chart (expects data.scatter = [{x:..., y:..., label:...}, ...])
+  const scatterCtx = document.getElementById('scatterChart').getContext('2d');
+  new Chart(scatterCtx, {
+    type: 'scatter',
+    data: {
+      datasets: [{
+        label: data.scatter.label || 'Income vs Loan',
+        data: data.scatter.points,
+        backgroundColor: 'rgba(99, 158, 235, 0.8)'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { title: { display: true, text: data.scatter.xLabel || 'Income' } },
+        y: { title: { display: true, text: data.scatter.yLabel || 'Loan Amount' } }
+      },
+      plugins: {
+        tooltip: {
+          callbacks: {
+            label: (ctx) => {
+              const p = ctx.raw;
+              return `Income: ${p.x}, Loan: ${p.y}` + (p.label ? ` (${p.label})` : '');
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+// initialize when dashboard becomes visible
+document.addEventListener('DOMContentLoaded', () => {
+  // If the dashboard is on the page load, fetch immediately
+  if (document.getElementById('dashboard')) loadDashboardData();
+});
+
+// FAQ accordion toggle
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.faq-question').forEach(q => {
+      q.addEventListener('click', () => {
+        const item = q.parentElement;
+        item.classList.toggle('open');
+        const toggle = q.querySelector('.faq-toggle');
+        if (item.classList.contains('open')) toggle.textContent = '−';
+        else toggle.textContent = '+';
+      });
+    });
+  });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- Footer Section -->
+<footer style="width: 100%; background: linear-gradient(135deg, #6e7fc1, #0072ff); color: #fff; padding: 3rem 0; box-sizing: border-box; border-top: 3px solid #e6eef8; font-family: 'Poppins', sans-serif; margin-top: 40px; text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.2);">
+
+  <div class="footer-grid" style="display: flex; gap: 40px; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 5%; box-sizing: border-box;">
+    
+    <div class="footer-col" style="flex: 1; min-width: 250px; padding: 0 12px;">
+      <h3 style="color: #fff; margin-bottom: 15px; font-weight: 700; letter-spacing: 1px; font-size: 1.5rem;">Loan Approval Prediction</h3>
+      <p style="color: #d0d9f4; font-size: 1.1rem; line-height: 1.6; margin-bottom: 10px; text-align: justify;">Empowering smarter loan decisions with AI, leveraging cutting-edge machine learning algorithms to provide reliable predictions and insights.</p>
+    </div>
+    
+    <div class="footer-col" style="flex: 1; min-width: 250px; padding: 0 12px;">
+      <h4 style="color: #fff; margin-bottom: 12px; font-weight: 600; letter-spacing: 0.5px; font-size: 1.2rem;">Contact</h4>
+      <p style="color: #e6eef8; font-size: 1rem; margin-bottom: 8px;">Email: <a href="mailto:support@loanpredict.com" style="color: #ffd700; text-decoration: none; font-weight: 500;">lapwork4@gmail.com</a></p>
+      <p style="color: #e6eef8; font-size: 1rem; margin-bottom: 8px;">Phone: <a href="tel:+18005551234" style="color: #ffd700; text-decoration: none; font-weight: 500;">+91 8197060977</a></p>
+    </div>
+    
+    <div class="footer-col" style="flex: 1; min-width: 250px; padding: 0 12px;">
+      <h4 style="color: #fff; margin-bottom: 12px; font-weight: 600; letter-spacing: 0.5px; font-size: 1.2rem;">Follow Us</h4>
+      <a href="#" style="color: #e6eef8; font-size: 1.1rem; margin-right: 20px; text-decoration: none; transition: color 0.3s ease, transform 0.3s; display: inline-block; padding: 5px 0; font-weight: 500;">Twitter</a>
+      <a href="#" style="color: #e6eef8; font-size: 1.1rem; margin-right: 20px; text-decoration: none; transition: color 0.3s ease, transform 0.3s; display: inline-block; padding: 5px 0; font-weight: 500;">LinkedIn</a>
+      <a href="#" style="color: #e6eef8; font-size: 1.1rem; text-decoration: none; transition: color 0.3s ease, transform 0.3s; display: inline-block; padding: 5px 0; font-weight: 500;">Facebook</a>
+    </div>
+    
+  </div>
+  
+  <div class="copyright" style="width: 100%; text-align: center; margin-top: 30px; color: #cfe7ff; font-size: 1rem; padding: 0 5%; box-sizing: border-box; letter-spacing: 0.5px; border-top: 1px solid #e6eef8; padding-top: 20px;">
+    &copy; 2025 Loan Approval Prediction. All rights reserved.
+  </div>
+</footer>
+
+
+</body>
+</html>
